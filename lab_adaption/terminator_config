@@ -253,7 +253,7 @@
       profile = default
       uuid = 984a433b-6f95-4be7-b995-e02478d16115
       title = BlueWasher
-      command = '''bash -ic "source ~/labautomation/automation/bin/activate; cd ~/labautomation/sila_servers/bluewasher; python -m bluewasher_sila -p 50054 --log-file; history -s 'python -m bluewasher_sila -p 50054 --log-file'; exec bash"'''
+      command = '''bash -ic "source ~/labautomation/automation/bin/activate; cd ~/labautomation/sila_servers/bluewasher; python -m bluewasher_sila -a 10.10.0.110 -p 50054 --log-file; history -s 'python -m bluewasher_sila -a 10.10.0.110 -p 50054 --log-file'; exec bash"'''
     [[[terminal34]]]
       type = Terminal
       parent = child32

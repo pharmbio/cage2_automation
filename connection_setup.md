@@ -10,7 +10,7 @@ graph TD
     SW["Network Switch"]
 
     PF["PF (Robot Arm)<br/>10.10.0.98"]
-    CTRL["Control Computer<br/>10.10.0.100<br/><i>SiLA Servers</i><br/><i>Automation</i>"]
+    CTRL["Control Computer<br/>10.10.0.110<br/><i>SiLA Servers</i><br/><i>Automation</i>"]
     ECHO["Echo Computer<br/>10.10.0.222<br/><i>Micro-service</i><br/><i>Echo-Software</i>"]
     SQUID["Squid Hub<br/>10.10.0.69<br/><i>Squid Coordination<br/>(10.10.0.69:8000)</i>"]
 
