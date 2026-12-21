@@ -609,5 +609,7 @@ class Worker(WorkerInterface):
             possible_index, separator, possible_name = normalized_name.partition(" ")
             if separator and possible_index.isdigit():
                 normalized_name = possible_name
+            # the BlueWasher firmware stores every program as "_<name>.prog", so "_washopt_0" is "washopt_0"
+            return Path(normalized_name).stem.removeprefix("_")
 
         return Path(normalized_name).stem
