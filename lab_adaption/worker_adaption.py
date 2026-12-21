@@ -355,8 +355,12 @@ class Worker(WorkerInterface):
         return None
 
     def check_prerequisites(self, process: SMProcess) -> Tuple[bool, str]:
+        """
+        :return: whether the process is ready to start (False as soon as any check found a problem or the check
+            itself failed) and a report of the problems found
+        """
         message = ""
-        # message = f"  Problems with starting {process.name}: \n"
+        ready = False
         try:
             # collect all devices we need to control in this process
             needed_clients = self._collect_required_clients(process)
@@ -384,17 +388,17 @@ class Worker(WorkerInterface):
             # check whether every labware the process needs is registered where the process expects it
             message += self._check_labware_presence(process)
 
+            # every check reports its problems as text, so no text means no problems
+            ready = not message
             if message:
                 message = f"Problems with starting {process.name}:\n {message}"
             else:
                 message = "No Problems detected :-)\n"
-
-            # TODO check all protocols exist
-            # check whether robot interaction believes all used containers to the present?
         except Exception:
-            logging.warning(f"proces prerequisite check for {process.name} failed\n{traceback.print_exc()}")
-            message += f"proces prerequisite check for {process.name} failed\n{traceback.print_exc()}"
-        return True, message
+            ready = False
+            logging.warning(f"proces prerequisite check for {process.name} failed\n{traceback.format_exc()}")
+            message += f"proces prerequisite check for {process.name} failed\n{traceback.format_exc()}"
+        return ready, message
 
     def determine_destination_position(self, step: MoveStep) -> Optional[int]:
         if step.target_device.name == "Echo":
