@@ -67,6 +67,7 @@ USE_REAL_SERVERS = [
 ]
 # devices whose sila server reports with InitializationController.IsConnected whether it reaches the instrument
 INSTRUMENT_CONNECTION_CHECKED = {"Washer", "MultiFlow"}
+SQUIDS = {"Squid1", "Squid2", "Squid3", "Squid4"}
 interactive = {"Echo", "Washer", "Sealer", "Cytomat1", "Cytomat2", "Fridge", "BlueWasher", "MultiFlow", "Squid1", "Squid2", "Squid3", "Squid4"}
 
 # maps the device names (from the platform_config and process description) to the correct wrappers
@@ -381,6 +382,9 @@ class Worker(WorkerInterface):
             # check whether the Fridge reports ready (if the Fridge is needed)
             if "Fridge" in needed_clients:
                 message += self._check_fridge_ready()
+            # check whether someone else has locked one of the needed microscopes
+            for device_name in sorted(SQUIDS & needed_clients):
+                message += self._check_squid_lock(device_name)
             # check whether all protocols that will be used in the process actually exist on the servers
             message += self._check_protocol_existence(process)
             # check whether the database contradicts itself
@@ -550,6 +554,22 @@ class Worker(WorkerInterface):
         except Exception as ex:
             logging.exception("Failed to check the Fridge status")
             return f"Fridge prerequisite check failed: {ex}\n"
+        return ""
+
+    def _check_squid_lock(self, device_name: str) -> str:
+        """
+        The microscope refuses all movements while another client (e.g. its web interface) holds its lock.
+        """
+        client = self.get_client(device_name)
+        if not client:
+            # already reported by the client creation check
+            return ""
+        try:
+            if client.StageController.LockOwner.get() == "other":
+                return f"{device_name} is locked by another client (e.g. its web interface).\n"
+        except Exception as ex:
+            logging.exception(f"Failed to check the lock of {device_name}")
+            return f"{device_name} lock check failed: {ex}\n"
         return ""
 
     def _check_database_health(self) -> str:
